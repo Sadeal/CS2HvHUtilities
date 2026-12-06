@@ -41,7 +41,7 @@ This CS2HvHUtilities plugin is the only plugin you need to run a successful HvH 
    "AllowedScoutCount": -1, // -1 - allow all ssg - ssg not allowed, 1 - 1 to each team, 2....
    "AllowedAutoSniperCount": -1, // -1 - allow all autos, 0 - autos not allowed, 1 - 1 to each team, 2....
    "AllowAllWeaponsOnWarmup": true, // removes restriction on warmup period for everyone
-   "AllowWeaponsForFlag": "@css/restrict", // flag that ignore weapon restrictions
+   "AllowWeaponsForFlag": "@css/restrict", // bypasses team limits; AllowedOnlyWeapons still applies
    "AllowedOnlyWeapons": "", // list of weapons that ONLY allowed. "weapon_ssg08" - will allow only ssg08, not AK, not AWP and etc. (pistols, nades etc always accessable)
    "AwpBullets": 10, // amount of AWP clip max bullets
    "InstantDefuse": true, // insta defuse feature if condition are met

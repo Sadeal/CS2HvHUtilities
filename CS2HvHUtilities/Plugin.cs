@@ -38,7 +38,7 @@ public class Plugin : BasePlugin, IPluginConfig<Cs2HvhUtilitiesConfig>
         WeaponRestrict.hvh_restrict_awp.Value = Config.AllowedAwpCount;
         WeaponRestrict.hvh_restrict_scout.Value = Config.AllowedScoutCount;
         WeaponRestrict.hvh_restrict_auto.Value = Config.AllowedAutoSniperCount;
-        WeaponRestrict.hvh_allow_only_weapons.Value = Config.AllowedOnlyWeapons;
+        WeaponRestrict.hvh_allow_only_weapons.Value = Config.AllowedOnlyWeapons ?? "";
         ResetScore.hvh_resetscore.Value = Config.AllowResetScore;
         ResetScore.hvh_resetdeath.Value = Config.AllowResetDeath;
         MoneyFix.hvh_money_fix.Value = Config.FixMoneyOnJoin;
@@ -248,52 +248,29 @@ public class Plugin : BasePlugin, IPluginConfig<Cs2HvhUtilitiesConfig>
 
     private void UseWeaponRestrict()
     {
-        Console.WriteLine("[Utils] Register weapon restriction listeners");
-
-        var useVirtualFunc = WeaponRestrict.hvh_restrict_awp.Value > -1 || WeaponRestrict.hvh_restrict_scout.Value > -1 || WeaponRestrict.hvh_restrict_auto.Value > -1 || WeaponRestrict.hvh_allow_only_weapons.Value.Length > 0;
-
-        if (useVirtualFunc)
+        var weaponRestrict = _serviceProvider!.GetRequiredService<WeaponRestrict>();
+        try
         {
-            var weaponRestrict = _serviceProvider!.GetRequiredService<WeaponRestrict>();
             var canAcquire = VirtualFunctions.CCSPlayer_ItemServices_CanAcquireFunc;
             if (OperatingSystem.IsLinux() && canAcquire.Handle == IntPtr.Zero)
                 canAcquire = new(GameData.GetSignature("CS2HvHUtilities_CanAcquire"));
 
+            if (canAcquire.Handle == IntPtr.Zero)
+            {
+                Logger.LogError("Weapon restrictions unavailable: CounterStrikeSharp could not resolve the CanAcquire address.");
+                return;
+            }
+
             canAcquire.Hook(weaponRestrict.OnWeaponCanAcquire, HookMode.Pre);
             _canAcquire = canAcquire;
-
-            RegisterEventHandler<EventRoundAnnounceWarmup>((@event, info) =>
-            {
-                weaponRestrict.InWarmup = true;
-
-                return HookResult.Continue;
-            });
-
-            RegisterEventHandler<EventBeginNewMatch>((@event, info) =>
-            {
-                weaponRestrict.InWarmup = false;
-
-                return HookResult.Continue;
-            });
-
-            RegisterEventHandler<EventRoundPrestart>((@event, info) =>
-            {
-                weaponRestrict.InWarmup = false;
-
-                return HookResult.Continue;
-            });
-
-            RegisterEventHandler<EventRoundStart>((@event, info) =>
-            {
-                weaponRestrict.InWarmup = false;
-
-                return HookResult.Continue;
-            });
+            Logger.LogInformation("Weapon restriction hook registered.");
         }
-
-        Console.WriteLine("[Utils] Finished registering weapon restriction listeners");
+        catch (Exception exception) when (exception is NativeException or ArgumentException or InvalidOperationException)
+        {
+            Logger.LogError(exception, "Weapon restrictions unavailable: failed to hook CanAcquire.");
+        }
     }
-    
+
     public override void Unload(bool hotReload)
     {
         if (_serviceProvider is null)
