@@ -32,7 +32,11 @@ public class TeleportFix
             return HookResult.Continue;
         
         // check if the player is a valid player
-        var player = h.GetParam<CCSPlayer_MovementServices>(0).Pawn.Value.Controller.Value?.As<CCSPlayerController>();
+        var movement = h.GetParam<CCSPlayer_MovementServices>(0);
+        if (movement is null || movement.Handle == IntPtr.Zero)
+            return HookResult.Continue;
+
+        var player = movement.Pawn.Value?.Controller.Value?.As<CCSPlayerController>();
         if (!player.IsPlayer())
             return HookResult.Continue;
         
@@ -84,7 +88,10 @@ public class TeleportFix
             }
 
             var index = player.Index;
-            CCSGameRules gamerules = Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules").First().GameRules!;
+            var gamerules = Utilities.GetGameRules();
+            if (gamerules is null)
+                return HookResult.Continue;
+
             if (!gamerules.FreezePeriod)
             {
                 _switchTeam[index] = Server.CurrentTime;
@@ -94,12 +101,7 @@ public class TeleportFix
             {
                 if (info.ArgByIndex(1) == "1" || info.ArgByIndex(1) == "2" || info.ArgByIndex(1) == "3")
                 {
-                    var mp_freezetime = ConVar.Find("mp_freezetime");
-                    var freezetime = 10;
-                    if (mp_freezetime != null)
-                    {
-                        freezetime = mp_freezetime.GetPrimitiveValue<int>();
-                    }
+                    var freezetime = ConVar<int>.Find("mp_freezetime")?.Value ?? 10;
                     if (_switchTeam.TryGetValue(index, out var lastChangeTime) && lastChangeTime + freezetime + 1 > Server.CurrentTime)
                     {
                         return HookResult.Stop;

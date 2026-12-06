@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Version>1.6.0</Version>
+        <RootNamespace>cs2hvh_utilities</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="CounterStrikeSharp.API" Version="1.0.381" />
+      <PackageReference Include="CSSharpUtils" Version="1.0.4" />
+      <None Update="CS2HvHUtilities.json.gamedata" CopyToOutputDirectory="PreserveNewest"
+            TargetPath="gamedata/CS2HvHUtilities.json" />
+    </ItemGroup>
+</Project>

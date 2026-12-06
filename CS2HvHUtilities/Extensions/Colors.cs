@@ -64,10 +64,8 @@ class Colors
             var colorField = colorFields.FirstOrDefault(f =>
                 f.Name.Equals(tagName, StringComparison.OrdinalIgnoreCase));
 
-            if (colorField != null)
-            {
-                return colorField.GetValue(null).ToString();
-            }
+            if (colorField?.GetValue(null) is char color)
+                return color.ToString();
 
             return match.Value;
         });

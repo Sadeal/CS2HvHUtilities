@@ -26,34 +26,18 @@ public class MoneyFix
         if(player == null || !player.IsValid)
             return HookResult.Continue;
 
-        var maxRounds = 24;
-        var maxRoundsVar = ConVar.Find("mp_maxrounds");
-        if(maxRoundsVar != null)
-        {
-            maxRounds = maxRoundsVar.GetPrimitiveValue<int>();
-        }
+        var gamerules = Utilities.GetGameRules();
+        var moneyServices = player.InGameMoneyServices;
+        if (gamerules is null || moneyServices is null)
+            return HookResult.Continue;
 
-        var secondHalfFirstRound = 0;
-        var halfTimeEnabledVar = ConVar.Find("mp_halftime");
-        if (halfTimeEnabledVar != null)
-        {
-            if(halfTimeEnabledVar.GetPrimitiveValue<bool>() == true)
-            {
-                secondHalfFirstRound = (int)maxRounds / 2;
-            }
-        }
-
-        CCSGameRules gamerules = Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules").First().GameRules!;
+        var maxRounds = ConVar<int>.Find("mp_maxrounds")?.Value ?? 24;
+        var halfTimeEnabled = ConVar<bool>.Find("mp_halftime")?.Value ?? false;
+        var secondHalfFirstRound = halfTimeEnabled ? maxRounds / 2 : 0;
 
         if (gamerules.ITotalRoundsPlayed != 0 && gamerules.ITotalRoundsPlayed != secondHalfFirstRound)
         {
-            var moneyServices = player.InGameMoneyServices!;
-            var maxMoneyVar = ConVar.Find("mp_maxmoney");
-            var maxMoney = 16000;
-            if (maxMoneyVar != null)
-            {
-                maxMoney = maxMoneyVar.GetPrimitiveValue<int>();
-            }
+            var maxMoney = ConVar<int>.Find("mp_maxmoney")?.Value ?? 16000;
 
             moneyServices.Account += maxMoney - moneyServices.Account;
 

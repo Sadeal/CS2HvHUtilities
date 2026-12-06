@@ -1,6 +1,6 @@
 ![Copyright Sadeal](https://img.shields.io/badge/Developer-Sadeal-blue)
 
-# [Sadeal](https://sadeal.ru) CS2HvHUtilities (1.5.1)
+# [Sadeal](https://sadeal.ru) CS2HvHUtilities (1.6.0)
 ### If you use this plugin, you do NOT need [RapidFireFix](https://github.com/HvH-gg/RapidFireFix), [TeleportFix](https://github.com/HvH-gg/TeleportFix) and WeaponResctrict anymore.
 
 This CS2HvHUtilities plugin is the only plugin you need to run a successful HvH server. It includes basic features like **money fix**, **reset score**, **reset death** as well as optional restrictions or allowence for **weapons**, **rapid fire** **meta/sm/cssharp commands** and other exploit/crash fixes.
@@ -18,8 +18,8 @@ This CS2HvHUtilities plugin is the only plugin you need to run a successful HvH 
 - **Linux only:** Restrict teleport/airstuck/fake-pitch exploits (enabling this will also prevent the server crash exploit)
 
 # Requirements
-- [Metamod:Source](https://www.sourcemm.net/downloads.php/?branch=master)
-- [CounterStrikeSharp(latest)](https://github.com/roflmuffin/CounterStrikeSharp/releases)
+- [Metamod:Source 2.x Dev Build](https://www.sourcemm.net/downloads.php/?branch=master), build 1467 or newer
+- [CounterStrikeSharp 1.0.381](https://github.com/roflmuffin/CounterStrikeSharp/releases/tag/v1.0.381)
 
 # Install
 1. Install Metamod:Source and CounterStrikeSharp
@@ -27,7 +27,8 @@ This CS2HvHUtilities plugin is the only plugin you need to run a successful HvH 
    ![extract](https://du.hurenso.hn/r/0NyFPY.png)
 3. Edit the config file to your liking  
    3.1. Located at `addons/counterstrikesharp/configs/plugins/CS2HvHUtilities/CS2HvHUtilities.json`
-4. Restart your server
+4. When updating from an earlier version, replace `addons/counterstrikesharp/gamedata/CS2HvHUtilities.json` with the gamedata from the new build.
+5. Restart your server
 
 # Config
 ```json

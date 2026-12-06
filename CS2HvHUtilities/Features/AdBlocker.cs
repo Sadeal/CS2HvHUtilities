@@ -64,7 +64,7 @@ public class AdBlocker
 
         for (var i = 0; i < players.Count; i++)
         {
-            if (players[i] == null || players[i].IsBot || players[i].Connected != PlayerConnectedState.PlayerConnected)
+            if (players[i] == null || players[i].IsBot || players[i].Connected != PlayerConnectedState.Connected)
                 continue;
 
             if (AdminManager.PlayerHasPermissions(players[i], "@css/root"))
@@ -86,7 +86,7 @@ public class AdBlocker
                     if (newName.Length > 32)
                         newName = "TooLongName";
 
-                    players[i].PlayerName = Colors.RemoveFromMessage(_plugin.Config.ChatPrefix) + " TooLongName";
+                    players[i].PlayerName = newName;
                 }
             }
         }
@@ -103,7 +103,7 @@ public class AdBlocker
 
         for (var i = 0; i < players.Count; i++)
         {
-            if (players[i] == null || players[i].IsBot || players[i].Connected != PlayerConnectedState.PlayerConnected)
+            if (players[i] == null || players[i].IsBot || players[i].Connected != PlayerConnectedState.Connected)
                 continue;
 
             if (AdminManager.PlayerHasPermissions(players[i], "@css/root"))
@@ -125,7 +125,7 @@ public class AdBlocker
                     if (newName.Length > 32)
                         newName = "TooLongName";
 
-                    players[i].PlayerName = Colors.RemoveFromMessage(_plugin.Config.ChatPrefix) + " TooLongName";
+                    players[i].PlayerName = newName;
                 }
             }
         }
@@ -143,7 +143,7 @@ public class AdBlocker
 
         for (var i = 0; i < players.Count; i++)
         {
-            if (players[i] == null || players[i].IsBot || players[i].Connected != PlayerConnectedState.PlayerConnected)
+            if (players[i] == null || players[i].IsBot || players[i].Connected != PlayerConnectedState.Connected)
                 continue;
 
             if (AdminManager.PlayerHasPermissions(players[i], "@css/root"))
@@ -165,7 +165,7 @@ public class AdBlocker
                     if (newName.Length > 32)
                         newName = "TooLongName";
 
-                    players[i].PlayerName = Colors.RemoveFromMessage(_plugin.Config.ChatPrefix) + " TooLongName";
+                    players[i].PlayerName = newName;
                 }
             }
         }
@@ -181,7 +181,7 @@ public class AdBlocker
 
         var player = @event.Userid;
 
-        if (player == null || player.IsBot || player.Connected != PlayerConnectedState.PlayerConnected)
+        if (player == null || player.IsBot || player.Connected != PlayerConnectedState.Connected)
             return HookResult.Continue;
 
         if (AdminManager.PlayerHasPermissions(player, "@css/root"))
@@ -203,7 +203,7 @@ public class AdBlocker
                 if (newName.Length > 32)
                     newName = "TooLongName";
 
-                player.PlayerName = Colors.RemoveFromMessage(_plugin.Config.ChatPrefix) + " TooLongName";
+                player.PlayerName = newName;
             }
         }
 
@@ -212,7 +212,6 @@ public class AdBlocker
 
     private string GetNewName(string names)
     {
-        var newName = "[Player]";
         var list = names.Split(',');
         var index = list.Length;
         var delimer = currentChangeName > 0 ? currentChangeName : 1;

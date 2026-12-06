@@ -1,4 +1,5 @@
 ﻿using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core.Attributes;
 using CounterStrikeSharp.API.Modules.Memory;
 using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
 using CSSharpUtils.Extensions;
@@ -12,17 +13,19 @@ using CounterStrikeSharp.API.Modules.Entities;
 
 namespace cs2hvh_utilities;
 
+[MinimumApiVersion(381)]
 public class Plugin : BasePlugin, IPluginConfig<Cs2HvhUtilitiesConfig>
 {
     public override string ModuleName => "CS2 HVH Utilities";
-    public override string ModuleVersion => "1.4.0";
+    public override string ModuleVersion => "1.6.0";
     public override string ModuleAuthor => "Sadeal";
     public override string ModuleDescription => "Usefull utilities for CS2 HvH servers";
     public Cs2HvhUtilitiesConfig Config { get; set; } = new();
 
     private ServiceProvider? _serviceProvider;
 
-    public required MemoryFunctionVoid<CCSPlayer_MovementServices, IntPtr> RunCommand;
+    private VirtualFunctionWithReturn<CCSPlayer_MovementServices, IntPtr, IntPtr>? _runCommand;
+    private MemoryFunctionWithReturn<CCSPlayer_ItemServices, CEconItemView, AcquireMethod, IntPtr, AcquireResult>? _canAcquire;
 
     public void OnConfigParsed(Cs2HvhUtilitiesConfig config)
     {
@@ -43,7 +46,7 @@ public class Plugin : BasePlugin, IPluginConfig<Cs2HvhUtilitiesConfig>
         InstantDefuse.hvh_instant_defuse.Value = Config.InstantDefuse;
     }
 
-    public string FormatString(string input, Dictionary<string, object> fieldValues = null)
+    public string FormatString(string input, Dictionary<string, object>? fieldValues = null)
     {
         if (string.IsNullOrEmpty(input))
             return input;
@@ -134,8 +137,10 @@ public class Plugin : BasePlugin, IPluginConfig<Cs2HvhUtilitiesConfig>
         
         Console.WriteLine("[Utils] Hooking run command");
         
-        RunCommand = new MemoryFunctionVoid<CCSPlayer_MovementServices, IntPtr>(GameData.GetSignature("RunCommand"));
-        RunCommand.Hook(teleportFix.RunCommand, HookMode.Pre);
+        var runCommand = new VirtualFunctionWithReturn<CCSPlayer_MovementServices, IntPtr, IntPtr>(
+            "CCSPlayer_MovementServices", GameData.GetOffset("CS2HvHUtilities_RunCommand"));
+        runCommand.Hook(teleportFix.RunCommand, HookMode.Pre);
+        _runCommand = runCommand;
         AddCommandListener("jointeam", teleportFix.ListenerJoinTeam);
     }
 
@@ -250,7 +255,12 @@ public class Plugin : BasePlugin, IPluginConfig<Cs2HvhUtilitiesConfig>
         if (useVirtualFunc)
         {
             var weaponRestrict = _serviceProvider!.GetRequiredService<WeaponRestrict>();
-            VirtualFunctions.CCSPlayer_ItemServices_CanAcquireFunc.Hook(weaponRestrict.OnWeaponCanAcquire, HookMode.Pre);
+            var canAcquire = VirtualFunctions.CCSPlayer_ItemServices_CanAcquireFunc;
+            if (OperatingSystem.IsLinux() && canAcquire.Handle == IntPtr.Zero)
+                canAcquire = new(GameData.GetSignature("CS2HvHUtilities_CanAcquire"));
+
+            canAcquire.Hook(weaponRestrict.OnWeaponCanAcquire, HookMode.Pre);
+            _canAcquire = canAcquire;
 
             RegisterEventHandler<EventRoundAnnounceWarmup>((@event, info) =>
             {
@@ -289,13 +299,16 @@ public class Plugin : BasePlugin, IPluginConfig<Cs2HvhUtilitiesConfig>
         if (_serviceProvider is null)
             return;
         
-        var rapidFire = _serviceProvider.GetRequiredService<RapidFire>();
-        
-        var weaponRestrict = _serviceProvider.GetRequiredService<WeaponRestrict>();
-        VirtualFunctions.CCSPlayer_WeaponServices_CanUseFunc.Unhook(weaponRestrict.OnWeaponCanAcquire, HookMode.Pre);
-        
-        var teleportFix = _serviceProvider.GetRequiredService<TeleportFix>();
-        RunCommand.Unhook(teleportFix.RunCommand, HookMode.Pre);
+        try
+        {
+            if (_canAcquire is not null)
+                _canAcquire.Unhook(_serviceProvider.GetRequiredService<WeaponRestrict>().OnWeaponCanAcquire, HookMode.Pre);
+        }
+        finally
+        {
+            if (_runCommand is not null)
+                _runCommand.Unhook(_serviceProvider.GetRequiredService<TeleportFix>().RunCommand, HookMode.Pre);
+        }
         
         base.Unload(hotReload);
     }

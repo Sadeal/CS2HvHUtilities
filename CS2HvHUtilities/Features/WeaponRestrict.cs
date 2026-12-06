@@ -56,11 +56,17 @@ public class WeaponRestrict
         if (checkWarmup && InWarmup || (hvh_allow_only_weapons.Value.Length <= 0 && hvh_restrict_awp.Value <= -1 && hvh_restrict_scout.Value <= -1 && hvh_restrict_auto.Value <= -1))
             return HookResult.Continue;
 
-        CCSWeaponBaseVData vdata = VirtualFunctions.GetCSWeaponDataFromKeyFunc.Invoke(-1, hook.GetParam<CEconItemView>(1).ItemDefinitionIndex.ToString()) ?? throw new Exception("Failed to get CCSWeaponBaseVData");
+        var itemServices = hook.GetParam<CCSPlayer_ItemServices>(0);
+        var item = hook.GetParam<CEconItemView>(1);
+        if (itemServices is null || itemServices.Handle == IntPtr.Zero || item is null || item.Handle == IntPtr.Zero)
+            return HookResult.Continue;
 
-        CCSPlayerController client = hook.GetParam<CCSPlayer_ItemServices>(0).Pawn.Value!.Controller.Value!.As<CCSPlayerController>();
+        var client = itemServices.Pawn.Value?.Controller.Value?.As<CCSPlayerController>();
+        if (client is not { IsValid: true, PawnIsAlive: true })
+            return HookResult.Continue;
 
-        if (client == null || !client.IsValid || !client.PawnIsAlive)
+        var vdata = VirtualFunctions.GetCSWeaponDataFromKeyFunc.Invoke(-1, item.ItemDefinitionIndex.ToString());
+        if (vdata is null || vdata.Handle == IntPtr.Zero)
             return HookResult.Continue;
 
         if (AdminManager.PlayerHasPermissions(client, "@css/root") || AdminManager.PlayerHasPermissions(client, AllowedFlag))
