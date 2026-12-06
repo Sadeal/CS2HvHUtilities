@@ -5,6 +5,10 @@
 
 This CS2HvHUtilities plugin is the only plugin you need to run a successful HvH server. It includes basic features like **money fix**, **reset score**, **reset death** as well as optional restrictions or allowence for **weapons**, **rapid fire** **meta/sm/cssharp commands** and other exploit/crash fixes.
 
+## Experimental MetaMod port
+
+The [C++ scaffold](metamod/README.md) contains early MetaMod integration work. The CounterStrikeSharp version provides the gameplay features documented below.
+
 # Features
 - Reset score `!rs`
 - Reset death `!rd`
