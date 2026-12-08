@@ -110,8 +110,7 @@ public class WeaponRestrict
         if (string.IsNullOrEmpty(allowedFlag))
             allowedFlag = "@css/restrict";
 
-        return AdminManager.PlayerHasPermissions(player, "@css/root") ||
-               AdminManager.PlayerHasPermissions(player, allowedFlag);
+        return AdminManager.PlayerHasPermissions(player, allowedFlag);
     }
 
     private static (string? Name, int Limit, bool OutsideAllowList) GetRestriction(ItemDefinition item, string allowList)

@@ -2,12 +2,7 @@
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Modules.Cvars.Validators;
-using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
-using CounterStrikeSharp.API.Modules.Utils;
-using CSSharpUtils.Extensions;
 using cs2hvh_utilities.Enums;
-using cs2hvh_utilities.Extensions;
-using CounterStrikeSharp.API.Modules.Entities;
 
 namespace cs2hvh_utilities.Features;
 

@@ -6,9 +6,10 @@ public static class QAngleExtensions
 {
     public static bool IsValid(this QAngle angle)
     {
-        return angle.X is >= -89f and <= 89f &&
-               angle.Y is >= -180f and <= 180f &&
-               angle.Z == 0f;
+        return
+            angle.X is >= -179f and <= 179f &&
+            angle.Y is >= -180.0f and <= 180.0f &&
+            angle.Z is >= -180.0f and <= 180.0f;
     }
 
     public static void Fix(this QAngle angle)
